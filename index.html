@@ -5,11 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bernice | A Season of Miracles</title>
-<img
-  src="G:\mb\Bernice\bernice-logo.png"
-  alt="Bernice B Logo"
-  className="bernice-logo"
-/>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -40,18 +36,30 @@ body {
   font-family:'DM Sans',sans-serif;
 }
 
-  .bernice-logo {
-  width: 85px;
-  height: 85px;
+ .logo-container {
+  position: fixed;
+  top: 25px;
+  left: 30px;
+  z-index: 50;
+  width: 75px;
+  height: 75px;
+}
+
+.bernice-logo {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 0 12px rgba(217, 189, 131, 0.2));
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px rgba(217, 189, 131, 0.3));
 }
 
 @media (max-width: 600px) {
-  .bernice-logo {
-    width: 65px;
-    height: 65px;
+  .logo-container {
+    top: 15px;
+    left: 15px;
+    width: 55px;
+    height: 55px;
   }
 }
 
@@ -928,6 +936,17 @@ body {
 </head>
 
 <body>
+
+  <!-- BERNICE LOGO -->
+<div class="logo-container">
+  <img
+    src="/bernice-logo.png"
+    alt="Bernice Logo"
+    class="bernice-logo"
+  />
+</div>
+
+
 
 <canvas id="universe"></canvas>
 
