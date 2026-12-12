@@ -1,0 +1,1705 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bernice | A Season of Miracles</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink:#ff76b9;
+  --rose:#ffc2dd;
+  --gold:#f5d48d;
+  --indigo:#8980ed;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body {
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+
+body {
+  background:#160d20;
+  color:white;
+  font-family:'DM Sans',sans-serif;
+}
+
+#universe {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:10;
+  pointer-events:none;
+}
+
+.scene {
+  position:fixed;
+  inset:0;
+  z-index:2;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+  padding:25px;
+  opacity:0;
+  visibility:hidden;
+  overflow:hidden;
+  transition:opacity 1.2s ease,visibility 1.2s;
+}
+
+.scene.active {
+  opacity:1;
+  visibility:visible;
+}
+
+/* Progress indicator */
+
+#progress {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  width:100px;
+  height:2px;
+  background:#ffffff30;
+  z-index:30;
+  overflow:hidden;
+  border-radius:5px;
+}
+
+#progress-bar {
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,#ff8ec6,#f9d58a);
+  transition:width .8s;
+}
+
+/* CALENDAR */
+
+#calendar {
+  background:
+    radial-gradient(ellipse at 20% 10%,#ffe0ef,transparent 40%),
+    radial-gradient(ellipse at 80% 90%,#e5c2ef,transparent 40%),
+    linear-gradient(140deg,#f9d9e9,#e9a5ce 50%,#a76aa9);
+  color:#704b67;
+}
+
+.calendar-decoration {
+  position:absolute;
+  font-size:45px;
+  opacity:.65;
+  filter:drop-shadow(0 5px 10px #9c527755);
+  animation:decorationFloat 5s ease-in-out infinite;
+}
+
+.decoration-one {top:7%;left:8%}
+.decoration-two {top:12%;right:8%;animation-delay:1s}
+.decoration-three {bottom:8%;left:10%;animation-delay:2s}
+.decoration-four {bottom:9%;right:10%;animation-delay:3s}
+
+@keyframes decorationFloat {
+  0%,100% {transform:translateY(0) rotate(-10deg)}
+  50% {transform:translateY(-15px) rotate(10deg)}
+}
+
+.calendar-wrapper {
+  width:min(410px,92vw);
+  padding:clamp(22px,5vw,38px);
+  border:1px solid #ffffffb8;
+  border-radius:7px;
+  background:linear-gradient(145deg,#fffdf8ed,#fff1f7e8);
+  box-shadow:0 30px 90px #78426940,inset 0 0 30px #fff;
+  position:relative;
+  animation:calendarReveal 1.6s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes calendarReveal {
+  from {opacity:0;transform:translateY(60px) scale(.88);filter:blur(10px)}
+  to {opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+.calendar-top {
+  font-size:9px;
+  letter-spacing:6px;
+  color:#bd83a7;
+  margin-bottom:12px;
+}
+
+.calendar-month {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(39px,8vw,55px);
+  font-weight:400;
+  color:#9f537e;
+}
+
+.calendar-year {
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;
+  letter-spacing:8px;
+  color:#c394aa;
+  margin-top:3px;
+}
+
+.calendar-line {
+  width:55px;
+  height:1px;
+  background:#d9a8bd;
+  margin:20px auto;
+}
+
+.calendar-grid {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px 3px;
+  align-items:center;
+}
+
+.calendar-grid span {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:39px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;
+}
+
+.calendar-grid .day {
+  font-family:'DM Sans',sans-serif;
+  font-size:10px;
+  font-weight:600;
+  color:#b785a2;
+}
+
+.calendar-grid .empty {visibility:hidden}
+
+.calendar-grid .date {
+  color:#79556e;
+  position:relative;
+}
+
+.calendar-grid .birthday-date {
+  color:white;
+  font-weight:700;
+  background:linear-gradient(135deg,#ff8dbd,#cf63a1);
+  border-radius:50%;
+  box-shadow:0 0 0 5px #ffb9d74d,0 0 25px #ff6bad9c;
+  animation:datePulse 2s ease-in-out infinite;
+}
+
+.calendar-grid .birthday-date::after {
+  content:'✦';
+  position:absolute;
+  top:-11px;
+  right:-5px;
+  font-size:13px;
+  color:#d49b4f;
+}
+
+@keyframes datePulse {
+  0%,100% {transform:scale(1);box-shadow:0 0 0 4px #ffb9d74d,0 0 15px #ff6bad66}
+  50% {transform:scale(1.13);box-shadow:0 0 0 8px #ffb9d72b,0 0 28px #ff6badcc}
+}
+
+.calendar-bottom {
+  font-family:'Great Vibes',cursive;
+  font-size:30px;
+  color:#bb6e99;
+  margin-top:20px;
+}
+
+.calendar-note {
+  font-size:9px;
+  letter-spacing:4px;
+  color:#bd91a9;
+  margin-top:10px;
+}
+
+/* QUESTION */
+
+#question {
+  background:radial-gradient(ellipse at center,#77345e,#29132f 60%,#120d1e);
+}
+
+.question-small {
+  font-size:10px;
+  letter-spacing:7px;
+  color:#e6b5d0;
+  margin-bottom:25px;
+  animation:fadeUp 1s both;
+}
+
+.question-title {
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(95px,18vw,190px);
+  color:#fff5fb;
+  text-shadow:0 0 20px #ffb1d9,0 0 60px #ff63af;
+  animation:wordReveal 1.5s ease both;
+}
+
+/* COUNTDOWN */
+
+#countdown {
+  background:
+    radial-gradient(ellipse at 50% 45%,#ffadd4,transparent 55%),
+    linear-gradient(145deg,#fbd4e9,#ed80bd 50%,#8f438c);
+}
+
+.count-label {
+  letter-spacing:8px;
+  font-size:10px;
+  margin-bottom:20px;
+}
+
+.count-number {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(140px,28vw,280px);
+  font-weight:400;
+  line-height:1;
+  color:white;
+  text-shadow:0 10px 40px #8b307d60;
+  animation:countPop .9s ease both;
+}
+
+.count-sub {
+  font-family:'Cormorant Garamond',serif;
+  letter-spacing:5px;
+  margin-top:20px;
+  font-size:15px;
+}
+
+@keyframes countPop {
+  0% {opacity:0;transform:scale(1.7);filter:blur(15px)}
+  65% {opacity:1;transform:scale(.95);filter:blur(0)}
+  100% {transform:scale(1)}
+}
+
+/* WORD INTRO */
+
+#intro {
+  background:radial-gradient(ellipse at center,#60295f,#24102f 65%,#120b20);
+}
+
+.intro-word {
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(85px,18vw,190px);
+  color:#fff2fa;
+  text-shadow:0 0 15px #ffb5da,0 0 45px #ff65ad,0 0 90px #ff65ad80;
+}
+
+@keyframes wordReveal {
+  0% {opacity:0;transform:translateY(60px) scale(.7);filter:blur(20px)}
+  60% {opacity:1;transform:translateY(-5px) scale(1.05);filter:blur(0)}
+  100% {opacity:1;transform:translateY(0) scale(1)}
+}
+
+@keyframes fadeUp {
+  from {opacity:0;transform:translateY(30px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+/* BIRTHDAY REVEAL */
+
+#birthday {
+  background:radial-gradient(ellipse at center,#442047,#1b1029 65%,#100b1b);
+}
+
+.eyebrow {
+  font-size:10px;
+  letter-spacing:7px;
+  color:#f5d9ed;
+  margin-bottom:25px;
+  animation:fadeUp 1.5s both;
+}
+
+.birthday-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(39px,9vw,105px);
+  font-weight:500;
+  line-height:1.15;
+  background:linear-gradient(115deg,#fff,#ffacd3,#f8d58a,#fff,#a69cff,#ffacd3);
+  background-size:300% 300%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:gradientMove 6s ease infinite,fadeUp 1.7s both;
+}
+
+.birthday-name {
+  display:block;
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(90px,17vw,180px);
+  color:white;
+  margin-top:8px;
+  text-shadow:0 0 15px #ffb4dc,0 0 45px #ff62b6,0 0 90px #ff62b680;
+  animation:nameReveal 2s ease both;
+}
+
+.birthday-caption {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(15px,3vw,25px);
+  color:#f6dce9;
+  letter-spacing:3px;
+  margin-top:28px;
+  animation:fadeUp 2s both;
+}
+
+@keyframes gradientMove {
+  0%,100% {background-position:0% 50%}
+  50% {background-position:100% 50%}
+}
+
+@keyframes nameReveal {
+  from {opacity:0;transform:scale(.65) translateY(60px);filter:blur(20px)}
+  to {opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
+}
+
+/* ENVELOPE */
+
+#envelopeScene {
+  background:
+    radial-gradient(circle at 50% 45%,#fff5f8,transparent 55%),
+    radial-gradient(circle at 15% 15%,#fff,#ffffff00 35%),
+    linear-gradient(140deg,#f9d8e8,#e9b2d0,#c78ebd);
+  color:#85516f;
+}
+
+.envelope-intro {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+}
+
+.envelope-caption {
+  font-size:10px;
+  letter-spacing:6px;
+  color:#a45e85;
+  margin-bottom:20px;
+  animation:fadeUp 1.5s both;
+}
+
+.luxury-envelope {
+  width:min(340px,80vw);
+  height:235px;
+  position:relative;
+  margin-top:40px;
+  perspective:1000px;
+  filter:drop-shadow(0 25px 25px #88466d55);
+  animation:envelopeFloat 4s ease-in-out infinite;
+}
+
+@keyframes envelopeFloat {
+  0%,100% {transform:translateY(0) rotate(-1deg)}
+  50% {transform:translateY(-13px) rotate(1deg)}
+}
+
+.envelope-body {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(145deg,#fff,#f8e9ef);
+  border:3px solid #b96e99;
+  border-radius:5px;
+  z-index:3;
+  overflow:hidden;
+}
+
+.envelope-body::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(145deg,transparent 49.5%,#e8c3d4 50%,transparent 51%),
+    linear-gradient(215deg,transparent 49.5%,#e8c3d4 50%,transparent 51%);
+}
+
+.envelope-letter {
+  position:absolute;
+  z-index:2;
+  left:8%;
+  width:84%;
+  height:180px;
+  bottom:15px;
+  background:linear-gradient(145deg,#fffdf8,#fff3ec);
+  border:1px solid #e6cda9;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  transition:transform 1.5s ease;
+  box-shadow:0 0 20px #b78a7a25;
+}
+
+.envelope-letter span {
+  font-family:'Great Vibes',cursive;
+  font-size:42px;
+  color:#b85f91;
+}
+
+.envelope-letter small {
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;
+  color:#91637e;
+}
+
+.envelope-flap {
+  position:absolute;
+  inset:0;
+  z-index:5;
+  background:linear-gradient(145deg,#fff,#f3dbe8);
+  border:2px solid #c77da1;
+  clip-path:polygon(0 0,100% 0,50% 65%);
+  transform-origin:top;
+  transition:transform 1.4s ease;
+  filter:drop-shadow(0 4px 3px #a26a8433);
+}
+
+.envelope-bow {
+  position:absolute;
+  width:150px;
+  height:100px;
+  top:-48px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:7;
+  filter:drop-shadow(0 7px 5px #80426066);
+}
+
+.bow-loop {
+  position:absolute;
+  top:12px;
+  width:72px;
+  height:48px;
+  border:5px solid #c84c88;
+  background:linear-gradient(145deg,#ffbad8,#d95c9b);
+  border-radius:70% 20% 70% 20%;
+}
+
+.bow-loop.left {
+  left:0;
+  transform:rotate(20deg);
+}
+
+.bow-loop.right {
+  right:0;
+  transform:scaleX(-1) rotate(20deg);
+}
+
+.bow-knot {
+  position:absolute;
+  width:30px;
+  height:30px;
+  left:60px;
+  top:20px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#fff0ca,#d6a34e 65%,#9b6436);
+  border:2px solid #f8d58a;
+  box-shadow:0 0 10px #f4d48b;
+}
+
+.bow-tail {
+  position:absolute;
+  top:52px;
+  width:28px;
+  height:53px;
+  background:linear-gradient(90deg,#d85a97,#ffb5d5,#b63e7e);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+}
+
+.left-tail {left:40px;transform:rotate(15deg)}
+.right-tail {right:40px;transform:rotate(-15deg)}
+
+.envelope-seal {
+  position:absolute;
+  z-index:8;
+  top:105px;
+  left:50%;
+  transform:translateX(-50%);
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:#fff3d5;
+  font-size:22px;
+  background:radial-gradient(circle at 30% 30%,#f6db9e,#b47c43);
+  border:2px solid #f7dba4;
+  box-shadow:0 0 20px #f4d48b99;
+  transition:opacity .5s;
+}
+
+.envelope-gem {
+  position:absolute;
+  z-index:9;
+  top:75px;
+  right:30px;
+  color:white;
+  font-size:25px;
+  text-shadow:0 0 15px white;
+  animation:twinkle 1.5s infinite alternate;
+}
+
+#envelopeScene.active .envelope-flap {
+  transform:rotateX(180deg);
+}
+
+#envelopeScene.active .envelope-letter {
+  transform:translateY(-125px);
+  transition-delay:1s;
+}
+
+#envelopeScene.active .envelope-seal {
+  opacity:0;
+  transition-delay:.6s;
+}
+
+.envelope-bottom {
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;
+  letter-spacing:7px;
+  color:#a45e85;
+  margin-top:35px;
+  animation:fadeUp 2s both;
+}
+
+/* BIRTHDAY LETTER */
+
+#message {
+  background:
+    radial-gradient(ellipse at 15% 10%,#ffe7ef,transparent 40%),
+    radial-gradient(ellipse at 90% 90%,#e6c9ed,transparent 45%),
+    linear-gradient(140deg,#fff5f4,#f9dce9,#e9d5ed);
+  color:#58344d;
+}
+
+.message-card {
+  width:min(700px,95%);
+  padding:clamp(25px,5vw,55px);
+  border:1px solid #ffffffc9;
+  border-radius:6px;
+  background:#fff9f2b8;
+  box-shadow:0 25px 90px #9b528d25,inset 0 0 40px #fff;
+  backdrop-filter:blur(18px);
+  position:relative;
+  animation:cardReveal 1.7s ease both;
+}
+
+.message-card::before,
+.message-card::after {
+  content:'✦';
+  position:absolute;
+  color:#d49a64;
+  font-size:27px;
+}
+
+.message-card::before {top:15px;left:18px}
+.message-card::after {bottom:15px;right:18px}
+
+@keyframes cardReveal {
+  from {opacity:0;transform:translateY(50px) scale(.94)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.message-kicker {
+  font-size:9px;
+  letter-spacing:6px;
+  color:#bd83a7;
+  margin-bottom:12px;
+}
+
+.message-heading {
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(55px,10vw,90px);
+  color:#bc6390;
+  margin-bottom:15px;
+}
+
+.message-body {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(17px,2.8vw,23px);
+  line-height:1.7;
+  color:#63465a;
+}
+
+.message-signature {
+  font-family:'Great Vibes',cursive;
+  font-size:38px;
+  color:#b66c94;
+  margin-top:25px;
+}
+
+/* GRADUATION */
+
+#graduation {
+  background:
+    radial-gradient(ellipse at 50% 40%,#584080,transparent 55%),
+    linear-gradient(145deg,#15102d,#21132f,#382043);
+}
+
+.grad-icon {
+  font-size:clamp(55px,9vw,100px);
+  margin-bottom:25px;
+  animation:floatIcon 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 25px #e8c7a8);
+}
+
+@keyframes floatIcon {
+  0%,100% {transform:translateY(0)}
+  50% {transform:translateY(-16px)}
+}
+
+.grad-kicker {
+  color:#f4d5a3;
+  font-size:10px;
+  letter-spacing:7px;
+  margin-bottom:20px;
+}
+
+.grad-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(35px,8vw,85px);
+  background:linear-gradient(120deg,#fff,#f6d58d,#f2c1dc);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.grad-name {
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(70px,13vw,125px);
+  color:#f9d9a0;
+  margin:15px 0;
+  text-shadow:0 0 35px #f5c87c66;
+}
+
+.grad-text {
+  max-width:570px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(18px,3vw,24px);
+  line-height:1.65;
+  color:#f0e3ed;
+  margin-top:15px;
+}
+
+/* CHRISTMAS */
+
+#christmas {
+  background:
+    radial-gradient(ellipse at 50% 0%,#376e53,transparent 55%),
+    linear-gradient(180deg,#0c2920,#123b30 60%,#071c1a);
+  overflow:hidden;
+}
+
+.ballroom-light {
+  position:absolute;
+  top:-140px;
+  width:500px;
+  height:250px;
+  border-radius:50%;
+  background:#f3d69c;
+  filter:blur(110px);
+  opacity:.19;
+}
+
+.ballroom-floor {
+  position:absolute;
+  bottom:0;
+  height:22%;
+  width:100%;
+  background:linear-gradient(180deg,transparent,#e4c78a12,#f5d48a18);
+  border-top:1px solid #d5b67a33;
+}
+
+.christmas-tree {
+  position:absolute;
+  bottom:12%;
+  font-size:clamp(100px,19vw,210px);
+  filter:drop-shadow(0 0 25px #f5d58a45);
+  animation:treeGlow 4s ease-in-out infinite;
+}
+
+.tree-left {left:2%}
+.tree-right {right:2%}
+
+@keyframes treeGlow {
+  0%,100% {filter:drop-shadow(0 0 18px #f5d58a33)}
+  50% {filter:drop-shadow(0 0 35px #f5d58a99)}
+}
+
+.christmas-content {
+  position:relative;
+  z-index:3;
+  max-width:750px;
+}
+
+.christmas-star {
+  font-size:55px;
+  color:#f5d58e;
+  margin-bottom:15px;
+  animation:starPulse 3s infinite;
+  filter:drop-shadow(0 0 25px #f6d58a);
+}
+
+@keyframes starPulse {
+  0%,100% {transform:scale(1);opacity:.8}
+  50% {transform:scale(1.15);opacity:1}
+}
+
+.christmas-kicker {
+  font-size:9px;
+  letter-spacing:7px;
+  color:#e4d2aa;
+  margin-bottom:15px;
+}
+
+.christmas-title {
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(65px,13vw,145px);
+  color:#f8e7c2;
+  text-shadow:0 0 15px #f9e5ba,0 0 40px #d6ae67,0 0 90px #c8a15b66;
+}
+
+.christmas-body {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(16px,2.8vw,23px);
+  line-height:1.55;
+  color:#f4e8d5;
+  margin-top:16px;
+}
+
+.christmas-date {
+  display:inline-block;
+  margin-top:25px;
+  font-size:10px;
+  letter-spacing:8px;
+  color:#e8ce96;
+  border-top:1px solid #e6c98766;
+  border-bottom:1px solid #e6c98766;
+  padding:13px 25px;
+}
+
+/* FINALE */
+
+#finale {
+  background:
+    radial-gradient(ellipse at 50% 40%,#643454,#241329 60%,#100b1c);
+  overflow:hidden;
+}
+
+.finale-glow {
+  position:absolute;
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  background:#ff8fc5;
+  filter:blur(120px);
+  opacity:.16;
+}
+
+.finale-content {
+  max-width:700px;
+  position:relative;
+  z-index:3;
+  animation:finaleReveal 2s ease both;
+}
+
+@keyframes finaleReveal {
+  from {opacity:0;transform:translateY(45px) scale(.94);filter:blur(10px)}
+  to {opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+.finale-kicker {
+  font-size:10px;
+  letter-spacing:7px;
+  color:#e9c3d9;
+  margin-bottom:35px;
+}
+
+.finale-star {
+  font-size:65px;
+  color:#f8d58a;
+  text-shadow:0 0 35px #f8d58a;
+  animation:starPulse 3s infinite;
+}
+
+.finale-content h1 {
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(65px,13vw,125px);
+  font-weight:400;
+  background:linear-gradient(120deg,#fff,#ffb2d7,#f8d58a,#fff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  margin:20px 0;
+}
+
+.finale-content p {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(19px,3vw,26px);
+  line-height:1.8;
+  color:#f7e8f0;
+}
+
+.finale-signature {
+  font-family:'Great Vibes',cursive;
+  font-size:48px;
+  color:#f5d48d;
+  margin-top:35px;
+}
+
+.finale-date {
+  font-size:10px;
+  letter-spacing:7px;
+  color:#dcb4cc;
+  margin-top:30px;
+}
+
+/* SPARKLES */
+
+.sparkle {
+  position:absolute;
+  color:white;
+  pointer-events:none;
+  animation:twinkle 2s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from {opacity:.2;transform:scale(.5)}
+  to {opacity:1;transform:scale(1.3)}
+}
+
+@media(max-width:600px) {
+  .calendar-wrapper {padding:22px}
+  .calendar-grid {gap:5px 2px}
+  .calendar-grid span {height:35px}
+  .message-card {padding:28px 22px}
+  .tree-left {left:-12%}
+  .tree-right {right:-12%}
+  .christmas-content {padding:0 12px}
+  .finale-content {padding:0 12px}
+}
+
+@media(max-height:700px) {
+  .message-card {padding:20px}
+  .message-body {font-size:17px;line-height:1.4}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="universe"></canvas>
+
+<!-- Progress bar: required by showScene() -->
+<div id="progress">
+  <div id="progress-bar"></div>
+</div>
+
+<!-- 1. CALENDAR -->
+
+<section class="scene active" id="calendar">
+
+  <div class="calendar-decoration decoration-one">✿</div>
+  <div class="calendar-decoration decoration-two">✧</div>
+  <div class="calendar-decoration decoration-three">❀</div>
+  <div class="calendar-decoration decoration-four">✧</div>
+
+  <div class="calendar-wrapper">
+
+    <div class="calendar-top">A DATE WORTH REMEMBERING</div>
+
+    <div class="calendar-month">December</div>
+    <div class="calendar-year">2026</div>
+
+    <div class="calendar-line"></div>
+
+    <div class="calendar-grid">
+
+      <span class="day">SUN</span>
+      <span class="day">MON</span>
+      <span class="day">TUE</span>
+      <span class="day">WED</span>
+      <span class="day">THU</span>
+      <span class="day">FRI</span>
+      <span class="day">SAT</span>
+
+      <span class="empty"></span>
+      <span class="empty"></span>
+      <span class="date">1</span>
+      <span class="date">2</span>
+      <span class="date">3</span>
+      <span class="date">4</span>
+      <span class="date">5</span>
+
+      <span class="date">6</span>
+      <span class="date">7</span>
+      <span class="date">8</span>
+      <span class="date">9</span>
+      <span class="date">10</span>
+      <span class="date">11</span>
+      <span class="date">12</span>
+
+      <span class="birthday-date">13</span>
+      <span class="date">14</span>
+      <span class="date">15</span>
+      <span class="date">16</span>
+      <span class="date">17</span>
+      <span class="date">18</span>
+      <span class="date">19</span>
+
+      <span class="date">20</span>
+      <span class="date">21</span>
+      <span class="date">22</span>
+      <span class="date">23</span>
+      <span class="date">24</span>
+      <span class="date">25</span>
+      <span class="date">26</span>
+
+      <span class="date">27</span>
+      <span class="date">28</span>
+      <span class="date">29</span>
+      <span class="date">30</span>
+      <span class="date">31</span>
+
+    </div>
+
+    <div class="calendar-bottom">A special day awaits...</div>
+    <div class="calendar-note">13 • 12 • 2026</div>
+
+  </div>
+</section>
+
+<!-- 2. QUESTION -->
+
+<section class="scene" id="question">
+  <div class="question-small">SOMETHING SPECIAL IS COMING</div>
+  <div class="question-title">What is it?</div>
+</section>
+
+<!-- 3. COUNTDOWN -->
+
+<section class="scene" id="countdown">
+  <div class="count-label">A LITTLE MOMENT OF MAGIC</div>
+  <div class="count-number" id="countNumber">5</div>
+  <div class="count-sub">GET READY FOR SOMETHING BEAUTIFUL</div>
+</section>
+
+<!-- 4. WORD INTRO -->
+
+<section class="scene" id="intro">
+  <div class="intro-word" id="introWord">I</div>
+</section>
+
+<!-- 5. BIRTHDAY REVEAL -->
+
+<section class="scene" id="birthday">
+
+  <div class="eyebrow">TODAY, THE WORLD CELEBRATES YOU</div>
+
+  <div class="birthday-title">
+    HAPPY BIRTHDAY
+    <span class="birthday-name">Bernice</span>
+  </div>
+
+  <div class="birthday-caption">
+    A BEAUTIFUL SOUL. A BEAUTIFUL JOURNEY.
+  </div>
+
+</section>
+
+<!-- 6. ENVELOPE -->
+
+<section class="scene" id="envelopeScene">
+
+  <div class="envelope-intro">
+
+    <div class="envelope-caption">
+      SOMETHING SPECIAL, JUST FOR YOU
+    </div>
+
+    <div class="luxury-envelope">
+
+      <div class="envelope-body"></div>
+
+      <div class="envelope-letter">
+        <span>For Bernice</span>
+        <small>A little message from the heart ♡</small>
+      </div>
+
+      <div class="envelope-flap"></div>
+
+      <div class="envelope-bow">
+        <span class="bow-loop left"></span>
+        <span class="bow-loop right"></span>
+        <span class="bow-knot"></span>
+        <span class="bow-tail left-tail"></span>
+        <span class="bow-tail right-tail"></span>
+      </div>
+
+      <div class="envelope-seal">✦</div>
+      <div class="envelope-gem">✧</div>
+
+    </div>
+
+    <div class="envelope-bottom">
+      A LETTER FOR YOU
+    </div>
+
+  </div>
+
+</section>
+
+<!-- 7. BIRTHDAY LETTER -->
+
+<section class="scene" id="message">
+
+  <div class="message-card">
+
+    <div class="message-kicker">A LITTLE NOTE FOR YOU</div>
+
+    <div class="message-heading">Dear Bernice,</div>
+
+    <div class="message-body">
+
+      Today is more than just another birthday.
+      It is a celebration of your life, your journey,
+      your strength and every beautiful thing that
+      makes you who you are.
+
+      <br><br>
+
+      May this new chapter bring you endless reasons
+      to smile, beautiful opportunities, genuine love
+      and moments that make your heart feel full.
+
+      May your dreams find their way to reality,
+      and may happiness follow you wherever life takes you.
+
+      <br><br>
+
+      You deserve a life filled with beautiful beginnings
+      and unforgettable memories.
+
+    </div>
+
+    <div class="message-signature">
+      With love &amp; warm wishes ♡
+    </div>
+
+  </div>
+
+</section>
+
+<!-- 8. GRADUATION -->
+
+<section class="scene" id="graduation">
+
+  <div class="grad-icon">🎓</div>
+
+  <div class="grad-kicker">ANOTHER REASON TO CELEBRATE</div>
+
+  <div class="grad-title">CONGRATULATIONS!</div>
+
+  <div class="grad-name">Bernice</div>
+
+  <div class="grad-text">
+
+    Here's to the sleepless nights, the challenges,
+    the determination and every little victory that
+    brought you this far.
+
+    <br><br>
+
+    Becoming a graduate is not just an achievement.
+    It is proof of how far you've come and a beautiful
+    beginning to everything that lies ahead.
+
+    <br><br>
+
+    May your next chapter be even greater.
+    The world is waiting for you!
+
+  </div>
+
+</section>
+
+<!-- 9. CHRISTMAS -->
+
+<section class="scene" id="christmas">
+
+  <div class="ballroom-light"></div>
+
+  <div class="christmas-tree tree-left">🎄</div>
+  <div class="christmas-tree tree-right">🎄</div>
+
+  <div class="christmas-content">
+
+    <div class="christmas-star">✦</div>
+
+    <div class="christmas-kicker">
+      A SEASON OF LOVE &amp; MIRACLES
+    </div>
+
+    <div class="christmas-title">Merry Christmas</div>
+
+    <div class="christmas-body">
+
+      May this Christmas surround you with warmth,
+      laughter, peace and the sweetest memories.
+
+      <br><br>
+
+      May your days sparkle like Christmas lights,
+      your heart remain full of gratitude,
+      and the coming year open doors to extraordinary things.
+
+      <br><br>
+
+      Wishing you a season filled with love,
+      beautiful surprises and countless blessings.
+
+    </div>
+
+    <div class="christmas-date">13TH DECEMBER</div>
+
+  </div>
+
+  <div class="ballroom-floor"></div>
+
+</section>
+
+<!-- 10. FINAL SCENE -->
+
+<section class="scene" id="finale">
+
+  <div class="finale-glow"></div>
+
+  <div class="finale-content">
+
+    <div class="finale-kicker">
+      AND THE MAGIC CONTINUES...
+    </div>
+
+    <div class="finale-star">✧</div>
+
+    <h1>A Little More Magic</h1>
+
+    <p>
+
+      May every new chapter be more beautiful
+      than the last.
+
+      <br><br>
+
+      May happiness find you in unexpected places,
+      may your dreams grow bigger, and may life
+      always give you reasons to smile.
+
+      <br><br>
+
+      Here's to new beginnings, beautiful memories
+      and an extraordinary journey ahead.
+
+    </p>
+
+    <div class="finale-signature">
+      With love, Bernice ♡
+    </div>
+
+    <div class="finale-date">
+      DECEMBER 13, 2026
+    </div>
+
+  </div>
+
+</section>
+
+<script>
+
+/* =========================================
+   SCENE CONTROLLER
+========================================= */
+
+const sceneNames = [
+  'calendar',
+  'question',
+  'countdown',
+  'intro',
+  'birthday',
+  'envelopeScene',
+  'message',
+  'graduation',
+  'christmas',
+  'finale'
+];
+
+function showScene(index) {
+
+  sceneNames.forEach((name,i) => {
+
+    const scene = document.getElementById(name);
+
+    if(scene) {
+      scene.classList.toggle('active',i === index);
+    }
+
+  });
+
+  const progressBar =
+    document.getElementById('progress-bar');
+
+  if(progressBar) {
+
+    progressBar.style.width =
+      ((index+1)/sceneNames.length)*100 + '%';
+
+  }
+
+}
+
+/* =========================================
+   CALENDAR AND QUESTION
+========================================= */
+
+function startExperience() {
+
+  showScene(0);
+
+  setTimeout(() => {
+
+    showScene(1);
+
+    setTimeout(() => {
+
+      showScene(2);
+
+      startCountdown();
+
+    },3000);
+
+  },5500);
+
+}
+
+/* =========================================
+   COUNTDOWN
+========================================= */
+
+function startCountdown() {
+
+  let count = 5;
+
+  const number =
+    document.getElementById('countNumber');
+
+  function tick() {
+
+    number.textContent = count;
+
+    number.style.animation = 'none';
+
+    void number.offsetWidth;
+
+    number.style.animation =
+      'countPop .9s ease both';
+
+    if(count === 0) {
+
+      setTimeout(startIntro,1000);
+
+      return;
+
+    }
+
+    count--;
+
+    setTimeout(tick,1000);
+
+  }
+
+  tick();
+
+}
+
+/* =========================================
+   WORD BY WORD INTRO
+========================================= */
+
+const words = [
+  'I',
+  'wish',
+  'you',
+  'a',
+  'Happy Birthday'
+];
+
+function startIntro() {
+
+  showScene(3);
+
+  const word =
+    document.getElementById('introWord');
+
+  let index = 0;
+
+  function nextWord() {
+
+    word.style.animation = 'none';
+
+    void word.offsetWidth;
+
+    word.textContent = words[index];
+
+    word.style.animation =
+      'wordReveal 1.4s cubic-bezier(.2,.8,.2,1) both';
+
+    index++;
+
+    if(index < words.length) {
+
+      setTimeout(nextWord,1550);
+
+    } else {
+
+      setTimeout(startCelebration,1900);
+
+    }
+
+  }
+
+  nextWord();
+
+}
+
+/* =========================================
+   BIRTHDAY TO CHRISTMAS SEQUENCE
+========================================= */
+
+function startCelebration() {
+
+  showScene(4);
+  startFireworks();
+
+  // Envelope appears
+  setTimeout(() => {
+    showScene(5);
+  },8500);
+
+  // Birthday letter
+  setTimeout(() => {
+    showScene(6);
+  },15000);
+
+  // Graduation
+  setTimeout(() => {
+    showScene(7);
+    startFireworks();
+  },30000);
+
+  // Christmas
+  setTimeout(() => {
+    showScene(8);
+    christmasSparkles();
+    startFireworks();
+  },44000);
+
+  // Final scene stays on screen
+  setTimeout(() => {
+    showScene(9);
+    finalSparkles();
+    startFireworks();
+  },58000);
+
+}
+
+/* =========================================
+   FIREWORKS PARTICLE ENGINE
+========================================= */
+
+const canvas =
+  document.getElementById('universe');
+
+const ctx = canvas.getContext('2d');
+
+let W = 0;
+let H = 0;
+
+let particles = [];
+let fireworkTimer = 0;
+let fireworksActive = false;
+
+const colors = [
+  '#ff70b8',
+  '#ffb4da',
+  '#f9d477',
+  '#ffffff',
+  '#8880ff',
+  '#d7a1ff',
+  '#ffdfad'
+];
+
+function resize() {
+
+  const dpr =
+    Math.min(window.devicePixelRatio || 1,2);
+
+  W = window.innerWidth;
+  H = window.innerHeight;
+
+  canvas.width = W*dpr;
+  canvas.height = H*dpr;
+
+  canvas.style.width = W+'px';
+  canvas.style.height = H+'px';
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+}
+
+window.addEventListener('resize',resize);
+
+resize();
+
+class Particle {
+
+  constructor(x,y,color,speed,angle,size) {
+
+    this.x=x;
+    this.y=y;
+    this.color=color;
+
+    this.vx=Math.cos(angle)*speed;
+    this.vy=Math.sin(angle)*speed;
+
+    this.alpha=1;
+    this.size=size;
+    this.gravity=.035;
+    this.decay=Math.random()*.012+.008;
+
+  }
+
+  update() {
+
+    this.vx*=.985;
+    this.vy*=.985;
+    this.vy+=this.gravity;
+
+    this.x+=this.vx;
+    this.y+=this.vy;
+
+    this.alpha-=this.decay;
+
+  }
+
+  draw() {
+
+    ctx.globalAlpha=Math.max(0,this.alpha);
+
+    ctx.fillStyle=this.color;
+
+    ctx.shadowBlur=14;
+    ctx.shadowColor=this.color;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      this.x,
+      this.y,
+      this.size,
+      0,
+      Math.PI*2
+    );
+
+    ctx.fill();
+
+    ctx.shadowBlur=0;
+
+  }
+
+}
+
+function explode(x,y) {
+
+  const color =
+    colors[Math.floor(Math.random()*colors.length)];
+
+  const amount =
+    110+Math.floor(Math.random()*80);
+
+  for(let i=0;i<amount;i++) {
+
+    const angle=Math.random()*Math.PI*2;
+
+    const speed=Math.random()*5+1;
+
+    particles.push(
+      new Particle(
+        x,y,color,speed,angle,
+        Math.random()*2+.7
+      )
+    );
+
+  }
+
+  for(let i=0;i<20;i++) {
+
+    const angle=Math.random()*Math.PI*2;
+
+    particles.push(
+      new Particle(
+        x,y,'#ffffff',
+        Math.random()*3+1,
+        angle,1.5
+      )
+    );
+
+  }
+
+}
+
+function launchFirework() {
+
+  explode(
+    W*(.12+Math.random()*.76),
+    H*(.13+Math.random()*.55)
+  );
+
+}
+
+function startFireworks() {
+
+  fireworksActive=true;
+  fireworkTimer=0;
+
+}
+
+function animate() {
+
+  ctx.clearRect(0,0,W,H);
+
+  if(fireworksActive) {
+
+    fireworkTimer++;
+
+    if(fireworkTimer%23===0) {
+      launchFirework();
+    }
+
+    if(fireworkTimer>400) {
+      fireworksActive=false;
+    }
+
+  }
+
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+
+  particles =
+    particles.filter(p=>p.alpha>0);
+
+  if(Math.random()<.12) {
+
+    particles.push(
+      new Particle(
+        Math.random()*W,
+        H+5,
+        colors[Math.floor(Math.random()*colors.length)],
+        Math.random()*1.2,
+        -Math.PI/2,
+        Math.random()*1.5
+      )
+    );
+
+  }
+
+  requestAnimationFrame(animate);
+
+}
+
+animate();
+
+/* =========================================
+   CHRISTMAS AND FINALE SPARKLES
+========================================= */
+
+function addSparkles(sceneId,count) {
+
+  const scene =
+    document.getElementById(sceneId);
+
+  if(!scene || scene.dataset.decorated) return;
+
+  scene.dataset.decorated='true';
+
+  for(let i=0;i<count;i++) {
+
+    const sparkle =
+      document.createElement('div');
+
+    sparkle.className='sparkle';
+
+    sparkle.textContent =
+      Math.random()>.5?'✦':'·';
+
+    sparkle.style.left =
+      Math.random()*100+'%';
+
+    sparkle.style.top =
+      Math.random()*100+'%';
+
+    sparkle.style.fontSize =
+      (Math.random()*14+6)+'px';
+
+    sparkle.style.animationDelay =
+      Math.random()*3+'s';
+
+    scene.appendChild(sparkle);
+
+  }
+
+}
+
+function christmasSparkles() {
+  addSparkles('christmas',45);
+}
+
+function finalSparkles() {
+  addSparkles('finale',65);
+}
+
+/* =========================================
+   START
+========================================= */
+
+window.addEventListener('load',() => {
+  startExperience();
+});
+
+</script>
+
+</body>
+</html>
